@@ -1,3 +1,4 @@
+import os
 from .extensions import db, bcrypt
 from functools import wraps
 from flask import abort, current_app, flash
@@ -34,10 +35,29 @@ def admin_required(func):
     @wraps(func)
     def decorated_view(*args, **kwargs):
         # Asume el ID 1 si no está configurado
-        ROL_ADMIN_ID = current_app.config.get('ROL_ADMIN_ID', 1) 
+        ROL_ADMIN_ID = current_app.config.get('ROL_ADMIN_ID') 
         
         # Llama a la lógica principal de roles_required
         if not current_user.is_authenticated or current_user.rol_id != ROL_ADMIN_ID:
+            flash('Acceso denegado. Se requiere rol de Administrador.', 'danger')
+            return abort(403)
+        return func(*args, **kwargs)
+    return decorated_view
+
+def soporte_required(func):
+    @wraps(func)
+    def decorated_view(*args, **kwargs):
+        if not current_user.is_authenticated:
+            return abort(401)
+
+        roles_permitidos = {
+            current_app.config.get('ROL_ADMIN_ID'),
+            current_app.config.get('ROL_SOPORTE_ID'),
+        }
+        roles_permitidos.discard(None)
+
+        if current_user.rol_id not in roles_permitidos:
+            flash('Acceso denegado. Se requiere rol de Soporte o Administrador.', 'danger')
             return abort(403)
         return func(*args, **kwargs)
     return decorated_view
@@ -45,10 +65,11 @@ def admin_required(func):
 def proveedor_required(func):
     @wraps(func)
     def decorated_view(*args, **kwargs):
-        ROL_PROVEEDOR_ID = current_app.config.get('ROL_PROVEEDOR_ID', 4) 
+        ROL_PROVEEDOR_ID = current_app.config.get('ROL_PROVEEDOR_ID') 
         
         # Llama a la lógica principal de roles_required
         if not current_user.is_authenticated or current_user.rol_id != ROL_PROVEEDOR_ID:
+            flash('Acceso denegado. Se requiere rol de Proveedor', 'danger')
             return abort(403)
         return func(*args, **kwargs)
     return decorated_view
@@ -64,8 +85,8 @@ def posteo_permisos_required(func):
             raise Exception("Ruta mal configurada")
         
         posteo = Posteo.query.get_or_404(posteo_id)
-        admin_rol_id = current_app.config.get('ROL_ADMIN_ID', 1) 
-        moderador_rol_id = current_app.config.get('ROL_MODERADOR_ID', 2)
+        admin_rol_id = current_app.config.get('ROL_ADMIN_ID') 
+        moderador_rol_id = current_app.config.get('ROL_MODERADOR_ID')
         
         autor = current_user.usuario_id == posteo.usuario_id
         admin_o_moderador = current_user.rol_id in [admin_rol_id, moderador_rol_id]
@@ -209,15 +230,21 @@ def register_cli_commands(app):
                 
                 # 2. Usuarios
                 #Admin
-                hashed_password_admin = bcrypt.generate_password_hash('admin').decode('utf-8') 
+                admin_email = os.environ.get('ADMIN_EMAIL')
+                admin_password = os.environ.get('ADMIN_PASSWORD')           
+
+                hashed_password_admin = bcrypt.generate_password_hash(admin_password).decode('utf-8') 
                 user_admin = Usuario(
-                    usuario_id=1, nombre='Geralt', apellido='De Rivia', email='admin@prueba.com', 
+                    usuario_id=1, nombre='Geralt', apellido='De Rivia', email=admin_email, 
                     dni='00000000', status='Activo', rol_id=1, contrasena=hashed_password_admin
                 )                
                 #Turista
-                hashed_password_turista = bcrypt.generate_password_hash('turista').decode('utf-8') 
+                turista_email = os.environ.get('TURISTA_EMAIL')
+                turista_password = os.environ.get('TURISTA_PASSWORD')
+
+                hashed_password_turista = bcrypt.generate_password_hash(turista_password).decode('utf-8') 
                 user_turista = Usuario(
-                    usuario_id=100, nombre='Juan', apellido='Pérez', email='turista@prueba.com', 
+                    usuario_id=100, nombre='Juan', apellido='Pérez', email=turista_email, 
                     dni='12345678', status='Activo', rol_id=5, contrasena=hashed_password_turista
                 )
 

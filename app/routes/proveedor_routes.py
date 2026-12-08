@@ -9,8 +9,8 @@ from . import main
 UNIDADES_DISPONIBLES = ['Noche', 'Persona', 'Unidad']
 
 @main.route('/proveedor')
-@proveedor_required
 @login_required
+@proveedor_required
 def proveedor_panel():
     servicios_propios = []
     reservas_pendientes = []
@@ -42,8 +42,8 @@ def proveedor_panel():
                     )
 
 @main.route('/proveedor/crear_servicio', methods=['GET', 'POST'])
-@proveedor_required
 @login_required
+@proveedor_required
 def crear_servicio():
     destinos = []
     try:
@@ -115,8 +115,8 @@ def crear_servicio():
                            )
 
 @main.route('/proveedor/editar_servicio/<int:servicio_id>', methods=['GET', 'POST'])
-@proveedor_required
 @login_required
+@proveedor_required
 def editar_servicio(servicio_id):
     servicio = Servicio.query.get_or_404(servicio_id)
     
@@ -176,8 +176,8 @@ def editar_servicio(servicio_id):
 
 
 @main.route('/proveedor/eliminar_servicio/<int:servicio_id>', methods=['POST'])
-@proveedor_required
 @login_required
+@proveedor_required
 def eliminar_servicio(servicio_id):
     servicio = Servicio.query.get_or_404(servicio_id)
 
@@ -194,8 +194,8 @@ def eliminar_servicio(servicio_id):
     return redirect(url_for('main.proveedor_panel'))
 
 @main.route('/proveedor/aceptar_reserva/<int:reserva_id>', methods=['POST'])
-@proveedor_required
 @login_required
+@proveedor_required
 def aceptar_reserva(reserva_id):
     """Permite al proveedor aceptar una reserva pendiente."""
     # Cargamos la reserva y el servicio asociado
@@ -219,8 +219,8 @@ def aceptar_reserva(reserva_id):
 
 
 @main.route('/proveedor/rechazar_reserva/<int:reserva_id>', methods=['POST'])
-@proveedor_required
 @login_required
+@proveedor_required
 def rechazar_reserva(reserva_id):
     # Cargamos la reserva y el servicio asociado
     reserva = Reserva.query.options(joinedload(Reserva.servicio_reservado)).get_or_404(reserva_id)

@@ -7,8 +7,8 @@ from app.utils import validar_coordenadas
 from . import main
 
 @main.route('/admin')
-@admin_required
 @login_required
+@admin_required
 def admin_panel():
     # Reservas y Destinos para mostrarlas al admin
     reservas = Reserva.query.all()
@@ -21,8 +21,8 @@ def admin_panel():
                            title='Panel de Administración')
 
 @main.route('/admin/crear_usuario', methods=['GET', 'POST'])
+@login_required
 @admin_required
-@login_required 
 def crear_usuario():
     roles_a_asignar = Rol.query.filter(Rol.nombre.in_(['Administrador', 'Moderador', 'Proveedor', 'Soporte'])).all()
     
@@ -86,8 +86,8 @@ def crear_usuario():
                             title='Crear Usuario')
 
 @main.route('/admin/crear_destino', methods=['GET', 'POST'])
+@login_required
 @admin_required
-@login_required 
 def crear_destino():
     form_data = {
         'nombre': request.form.get('nombre', ''),
@@ -136,8 +136,8 @@ def crear_destino():
                            title='Crear Nuevo Destino')
 
 @main.route('/admin/editar_destino/<int:destino_id>', methods=['GET', 'POST'])
-@admin_required
 @login_required
+@admin_required
 def editar_destino(destino_id):
     destino = Destino.query.get_or_404(destino_id)
 
@@ -198,8 +198,8 @@ def editar_destino(destino_id):
 
 
 @main.route('/admin/eliminar_destino/<int:destino_id>', methods=['POST'])
-@admin_required
 @login_required
+@admin_required
 def eliminar_destino(destino_id):
     destino = Destino.query.get_or_404(destino_id)
 

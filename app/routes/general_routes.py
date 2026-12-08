@@ -1,4 +1,4 @@
-from flask import render_template, redirect, url_for, flash, request
+from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from app.extensions import db, bcrypt
 from app.models import Usuario
@@ -20,7 +20,8 @@ def registro():
             email = request.form['email']
             dni = request.form['dni']
             password = request.form['password']
-            
+            rol_turista = current_app.config.get('ROL_TURISTA_ID', 5)
+
             # Para mayor seguridad, se hashea la contraseña
             hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
             
@@ -31,7 +32,8 @@ def registro():
                 email=email,
                 dni=dni,
                 contrasena=hashed_password,
-                rol_id=5 # Asignar Rol de Turista
+                rol_id=rol_turista,
+                status='activo'
             )
             
             db.session.add(nuevo_usuario)

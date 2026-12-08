@@ -1,20 +1,18 @@
 from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
 from datetime import datetime
-from app.utils import db, posteo_permisos_required
+from app.extensions import db
+from app.utils import posteo_permisos_required
 from app.models import Posteo
-from config import ROL_TURISTA_ID, ROL_PROVEEDOR_ID
 from . import main
 
 @main.route('/foro', methods=['GET', 'POST'])
 @login_required 
-def foro():
-    posteos = Posteo.query.order_by(Posteo.fecha_creacion.desc()).all()
-    
+def foro():    
     if request.method == 'POST':
         # Verificar el rol (solo Turistas y Proveedores pueden postear)
-        turista_rol_id = current_app.config.get(ROL_TURISTA_ID, 5)
-        proveedor_rol_id = current_app.config.get(ROL_PROVEEDOR_ID, 4)
+        turista_rol_id = current_app.config.get('ROL_TURISTA_ID')
+        proveedor_rol_id = current_app.config.get('ROL_PROVEEDOR_ID')
         roles_permitidos = [turista_rol_id, proveedor_rol_id]
     
         if current_user.rol_id not in roles_permitidos:
@@ -54,8 +52,8 @@ def foro():
     return render_template('foro.html', title='Foro de Viajeros', posteos=posteos)
 
 @main.route('/posteo/eliminar/<int:posteo_id>', methods=['POST'])
-@posteo_permisos_required
 @login_required
+@posteo_permisos_required
 def eliminar_posteo(posteo_id, posteo):
     
     try:
@@ -69,8 +67,8 @@ def eliminar_posteo(posteo_id, posteo):
     return redirect(url_for('main.foro'))
 
 @main.route('/posteo/editar/<int:posteo_id>', methods=['GET', 'POST'])
-@posteo_permisos_required
 @login_required
+@posteo_permisos_required
 def editar_posteo(posteo_id, posteo):
     
     if request.method == 'POST':

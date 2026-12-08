@@ -1,10 +1,9 @@
 from datetime import datetime
-from flask import render_template, request, flash, redirect, url_for
+from flask import render_template, request, flash, redirect, url_for, current_app
 from flask_login import login_required, current_user
 from app.models import Ticket, RespuestaTicket, Usuario
 from app.extensions import db
-from app.utils import validar_datos_ticket
-from config import ROL_ADMIN_ID, ROL_SOPORTE_ID
+from app.utils import validar_datos_ticket, soporte_required
 from sqlalchemy.orm import joinedload
 from . import main
 
@@ -58,10 +57,8 @@ def crear_ticket():
 
 @main.route("/soporte/gestion", methods=['GET'])
 @login_required
+@soporte_required
 def soporte_panel():
-    if current_user.rol_id not in [ROL_ADMIN_ID, ROL_SOPORTE_ID]:
-        flash('Acceso denegado. Se requiere rol de Soporte o Administrador.', 'danger')
-        return redirect(url_for('main.tickets'))
 
     tickets_activos = Ticket.query.options(
         joinedload(Ticket.creador),
@@ -88,11 +85,8 @@ def soporte_panel():
 
 @main.route("/soporte/ticket/<int:ticket_id>", methods=['GET', 'POST'])
 @login_required
-def detalle_ticket_soporte(ticket_id):
-    if current_user.rol_id not in [ROL_ADMIN_ID, ROL_SOPORTE_ID]:
-        flash('Acceso denegado.', 'danger')
-        return redirect(url_for('main.mis_tickets'))
-        
+@soporte_required
+def detalle_ticket_soporte(ticket_id):        
     # Cargar el ticket, su creador y todas sus respuestas asociadas
     ticket = Ticket.query.options(
         joinedload(Ticket.creador)
@@ -158,10 +152,8 @@ def detalle_ticket_soporte(ticket_id):
 
 @main.route("/soporte/asignar_a_mi/<int:ticket_id>", methods=['POST'])
 @login_required
+@soporte_required
 def asignar_a_mi(ticket_id):
-    if current_user.rol_id not in [ROL_ADMIN_ID, ROL_SOPORTE_ID]:
-        flash('Acceso denegado. Se requiere rol de Soporte o Administrador.', 'danger')
-        return redirect(url_for('main.soporte_panel'))
 
     ticket = Ticket.query.get_or_404(ticket_id)
 
